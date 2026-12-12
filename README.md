@@ -6,7 +6,7 @@ your recording: a green-screen MP4, or a transparent MOV / WebM to lay over your
 
 ## Download
 
-**[⬇ Download for Windows](https://github.com/nolvorite/capeesh-for-obs/releases/latest/download/capeesh-captions-windows-x64-setup.exe)** · [Other systems and versions](https://github.com/nolvorite/capeesh-for-obs/releases/latest)
+**[⬇ Download for Windows](https://github.com/nolvorite/capeesh-for-obs/releases/download/0.1.0.public/capeesh-captions-0.1.0-windows-x64.zip)** · [Other systems and versions](https://github.com/nolvorite/capeesh-for-obs/releases/latest)
 
 On the release page, under **Assets**, pick the file for your computer:
 
