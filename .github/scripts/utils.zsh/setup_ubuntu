@@ -42,7 +42,12 @@ if (( ! (${skips[(Ie)all]} + ${skips[(Ie)deps]}) )) {
     build-essential \
     libgles2-mesa-dev \
     libsimde-dev \
-    obs-studio
+    libcurl4-openssl-dev \
+    libsecret-1-dev \
+    obs-studio \
+    libavformat-dev \
+    libavcodec-dev \
+    libavutil-dev \
 
   local -a _qt_packages=()
 
