@@ -202,9 +202,10 @@ void showInFolder(const std::string &path)
 	QProcess::startDetached("open", {"-R", file});
 #else
 	const QString uri = QUrl::fromLocalFile(file).toString();
-	if (!QProcess::startDetached("dbus-send", {"--session", "--print-reply", "--dest=org.freedesktop.FileManager1",
-						    "--type=method_call", "/org/freedesktop/FileManager1",
-						    "org.freedesktop.FileManager1.ShowItems", "array:string:" + uri, "string:"}))
+	if (!QProcess::startDetached("dbus-send",
+				     {"--session", "--print-reply", "--dest=org.freedesktop.FileManager1",
+				      "--type=method_call", "/org/freedesktop/FileManager1",
+				      "org.freedesktop.FileManager1.ShowItems", "array:string:" + uri, "string:"}))
 		QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(file).absolutePath()));
 #endif
 }
@@ -255,7 +256,9 @@ void CapeeshDock::runInBackground(std::function<ApiResponse()> work, std::functi
 {
 	runOnWorker([work = std::move(work), done = std::move(done)]() -> std::function<void()> {
 		ApiResponse response = work();
-		return [done, response]() { done(response); };
+		return [done, response]() {
+			done(response);
+		};
 	});
 }
 
@@ -373,7 +376,9 @@ void CapeeshDock::buildUi()
 	captions->addRow("Language", language_);
 
 	auto *inputCombo = new InputComboBox(captionsBox);
-	inputCombo->beforePopup = [this]() { refreshAudioInputs(); };
+	inputCombo->beforePopup = [this]() {
+		refreshAudioInputs();
+	};
 	audioInput_ = inputCombo;
 	captions->addRow("Transcribe", audioInput_);
 	audioNote_ = noteLabel("", captionsBox);
@@ -454,9 +459,10 @@ void CapeeshDock::buildUi()
 	// ---- About Capeesh ----
 	auto *aboutBox = new QGroupBox("About Capeesh", content);
 	auto *about = new QVBoxLayout(aboutBox);
-	auto *aboutText = new QLabel("Upload a video and Capeesh writes, times and styles the captions for you. Highlight "
-				     "each spoken word, add emojis, and export for Reels, TikTok, Shorts or YouTube.",
-				     aboutBox);
+	auto *aboutText =
+		new QLabel("Upload a video and Capeesh writes, times and styles the captions for you. Highlight "
+			   "each spoken word, add emojis, and export for Reels, TikTok, Shorts or YouTube.",
+			   aboutBox);
 	aboutText->setWordWrap(true);
 	about->addWidget(aboutText);
 	aboutLinks_ = linkLabel(aboutBox);
@@ -539,7 +545,9 @@ void CapeeshDock::updateLinks()
 {
 	const QString base = q(server());
 	getKeyLink_->setText(QString("<a href=\"%1/api-keys\">Get An API Key</a>").arg(base));
-	aboutLinks_->setText(QString("<a href=\"%1\">Visit Capeesh</a> · <a href=\"%1/privacy-policy\">Privacy Policy</a>").arg(base));
+	aboutLinks_->setText(
+		QString("<a href=\"%1\">Visit Capeesh</a> · <a href=\"%1/privacy-policy\">Privacy Policy</a>")
+			.arg(base));
 }
 
 void CapeeshDock::updateFormatVisibility()
@@ -629,7 +637,8 @@ void CapeeshDock::applyMe(const std::string &json)
 
 	status_->setText("Connected to Capeesh");
 	tokenLabel_->setText(QString("Token Count: %1").arg(balance));
-	accountLabel_->setText(QString("Signed in as <b>%1</b><br>%2").arg(name.toHtmlEscaped(), email.toHtmlEscaped()));
+	accountLabel_->setText(
+		QString("Signed in as <b>%1</b><br>%2").arg(name.toHtmlEscaped(), email.toHtmlEscaped()));
 
 	// Out of tokens: the Buy Tokens button (the website's Purchase Tokens page)
 	purchaseUrl_ = obs_data_get_string(me, "purchaseUrl");
@@ -643,7 +652,8 @@ void CapeeshDock::applyMe(const std::string &json)
 		language_->clear();
 		for (size_t i = 0; i < obs_data_array_count(languages); i++) {
 			obs_data_t *item = obs_data_array_item(languages, i);
-			language_->addItem(q(obs_data_get_string(item, "label")), q(obs_data_get_string(item, "value")));
+			language_->addItem(q(obs_data_get_string(item, "label")),
+					   q(obs_data_get_string(item, "value")));
 			obs_data_release(item);
 		}
 		const int index = language_->findData(current);
@@ -689,7 +699,8 @@ void CapeeshDock::loadStylePreview()
 		},
 		[this](const ApiResponse &response) {
 			if (!response.ok()) {
-				stylePreview_->setText(QString("Couldn't load the style: %1").arg(q(response.message())));
+				stylePreview_->setText(
+					QString("Couldn't load the style: %1").arg(q(response.message())));
 				return;
 			}
 			styleChangeUrl_ = response.extra;
@@ -701,8 +712,8 @@ void CapeeshDock::loadStylePreview()
 				return;
 			}
 			const int maxWidth = std::max(160, stylePreview_->width());
-			stylePreview_->setPixmap(picture.scaledToWidth(std::min(maxWidth, picture.width()),
-								       Qt::SmoothTransformation));
+			stylePreview_->setPixmap(
+				picture.scaledToWidth(std::min(maxWidth, picture.width()), Qt::SmoothTransformation));
 		});
 }
 
@@ -838,7 +849,9 @@ void CapeeshDock::uploadRecording(int id)
 		if (!audio.ok) {
 			os_unlink(audioFile.c_str());
 			const std::string error = audio.error;
-			return [this, id, error]() { setJobStatus(id, error, true, true); };
+			return [this, id, error]() {
+				setJobStatus(id, error, true, true);
+			};
 		}
 
 		// The caption video's size: square with a vertical / second canvas, else the recording's own size
@@ -862,13 +875,18 @@ void CapeeshDock::uploadRecording(int id)
 			const int percent = (int)(done * 100);
 			if (percent >= lastPercent + 5) {
 				lastPercent = percent;
-				post([this, id, percent]() { setJobStatus(id, "Uploading the audio… " + std::to_string(percent) + "%"); });
+				post([this, id, percent]() {
+					setJobStatus(id, "Uploading the audio… " + std::to_string(percent) + "%");
+				});
 			}
 		};
-		ApiResponse response = ApiClient(base, credentials).postFile("drafts", query, audioFile, "audio/x-matroska", progress);
+		ApiResponse response =
+			ApiClient(base, credentials).postFile("drafts", query, audioFile, "audio/x-matroska", progress);
 		os_unlink(audioFile.c_str());
 
-		return [this, id, response]() { onUploaded(id, response); };
+		return [this, id, response]() {
+			onUploaded(id, response);
+		};
 	});
 }
 
@@ -923,10 +941,11 @@ void CapeeshDock::makeCaptionVideo(int id)
 	// The Format choice: green screen MP4, or transparent MOV / WebM
 	const std::string format = settings_.format;
 	const std::string type = format == "green_mp4" ? "green_screen" : "transparent";
-	const std::string extension = format == "transparent_webm" ? "webm" : format == "transparent_mov" ? "mov" : "mp4";
-	const std::string body = type == "transparent"
-					 ? "{\"type\":\"transparent\",\"format\":\"" + extension + "\"}"
-					 : std::string("{\"type\":\"green_screen\"}");
+	const std::string extension = format == "transparent_webm"  ? "webm"
+				      : format == "transparent_mov" ? "mov"
+								    : "mp4";
+	const std::string body = type == "transparent" ? "{\"type\":\"transparent\",\"format\":\"" + extension + "\"}"
+						       : std::string("{\"type\":\"green_screen\"}");
 	const std::string base = server();
 	const Credentials credentials = credentials_;
 	QPointer<CapeeshDock> self(this);
@@ -937,9 +956,13 @@ void CapeeshDock::makeCaptionVideo(int id)
 			if (self)
 				QCoreApplication::postEvent(self.data(), new ResultEvent(std::move(run)));
 		};
-		auto status = [post, this, id](const std::string &text) { post([this, id, text]() { setJobStatus(id, text); }); };
+		auto status = [post, this, id](const std::string &text) {
+			post([this, id, text]() { setJobStatus(id, text); });
+		};
 		auto fail = [this, id](const std::string &text) -> std::function<void()> {
-			return [this, id, text]() { setJobStatus(id, text, true, true); };
+			return [this, id, text]() {
+				setJobStatus(id, text, true, true);
+			};
 		};
 		const ApiClient api(base, credentials);
 
@@ -959,7 +982,8 @@ void CapeeshDock::makeCaptionVideo(int id)
 				if (canRender)
 					break;
 				if (state == "failed" || words == "failed")
-					return fail(error.empty() ? "Capeesh couldn't find the words in this recording." : error);
+					return fail(error.empty() ? "Capeesh couldn't find the words in this recording."
+								  : error);
 				if (words == "skipped")
 					return fail("This recording has no sound to transcribe.");
 				status(state == "ready" ? "Finding the words…" : "Preparing the audio…");
@@ -968,7 +992,8 @@ void CapeeshDock::makeCaptionVideo(int id)
 			}
 			// Otherwise (no internet for a moment): keep trying
 			if (waited > 45 * 60)
-				return fail("Finding the words took too long. Open the draft on Capeesh to check on it.");
+				return fail(
+					"Finding the words took too long. Open the draft on Capeesh to check on it.");
 			if (!pause(3000))
 				return {};
 		}
@@ -1031,8 +1056,9 @@ void CapeeshDock::makeCaptionVideo(int id)
 					break;
 				if (state == "failed")
 					return fail(error.empty() ? "The caption video couldn't be made." : error);
-				status(state == "rendering" ? "Making the caption video… " + std::to_string(percent) + "%"
-							    : "Waiting for its turn to be made…");
+				status(state == "rendering"
+					       ? "Making the caption video… " + std::to_string(percent) + "%"
+					       : "Waiting for its turn to be made…");
 			} else if (response.status == 401 || response.status == 404) {
 				return fail(response.message());
 			}
@@ -1092,8 +1118,11 @@ void CapeeshDock::refreshJobList()
 {
 	recent_->clear();
 	for (auto it = jobs_.rbegin(); it != jobs_.rend(); ++it) {
-		const char *from = it->source == Source::Replay ? "Replay" : it->source == Source::Picked ? "File" : "Recording";
-		auto *item = new QListWidgetItem(QString("%1 · %2\n%3").arg(from, fileName(it->path), q(it->status)), recent_);
+		const char *from = it->source == Source::Replay   ? "Replay"
+				   : it->source == Source::Picked ? "File"
+								  : "Recording";
+		auto *item = new QListWidgetItem(QString("%1 · %2\n%3").arg(from, fileName(it->path), q(it->status)),
+						 recent_);
 		item->setData(Qt::UserRole, it->id);
 		item->setToolTip(q(it->path) + "\n(double-click to open its folder)");
 		if (it->failed)

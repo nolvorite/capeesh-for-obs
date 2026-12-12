@@ -55,7 +55,8 @@ Settings Settings::load()
 	settings.afterUpload = stringOr(data, "afterUpload", settings.afterUpload);
 	settings.format = stringOr(data, "format", settings.format);
 	settings.language = stringOr(data, "language", settings.language);
-	settings.audioInput = obs_data_has_user_value(data, "audioInput") ? obs_data_get_string(data, "audioInput") : "";
+	settings.audioInput = obs_data_has_user_value(data, "audioInput") ? obs_data_get_string(data, "audioInput")
+									  : "";
 
 	obs_data_release(data);
 

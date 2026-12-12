@@ -101,8 +101,8 @@ const char *ACCOUNT = "api-key";
 
 CFMutableDictionaryRef baseQuery()
 {
-	CFMutableDictionaryRef query = CFDictionaryCreateMutable(nullptr, 0, &kCFTypeDictionaryKeyCallBacks,
-								 &kCFTypeDictionaryValueCallBacks);
+	CFMutableDictionaryRef query =
+		CFDictionaryCreateMutable(nullptr, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
 	CFStringRef service = CFStringCreateWithCString(nullptr, SERVICE, kCFStringEncodingUTF8);
 	CFStringRef account = CFStringCreateWithCString(nullptr, ACCOUNT, kCFStringEncodingUTF8);
 	CFDictionarySetValue(query, kSecClass, kSecClassGenericPassword);
@@ -140,8 +140,8 @@ bool Credentials::save() const
 	CFDataRef data = CFDataCreate(nullptr, reinterpret_cast<const UInt8 *>(value.data()), (CFIndex)value.size());
 
 	CFMutableDictionaryRef query = baseQuery();
-	CFMutableDictionaryRef update = CFDictionaryCreateMutable(nullptr, 0, &kCFTypeDictionaryKeyCallBacks,
-								  &kCFTypeDictionaryValueCallBacks);
+	CFMutableDictionaryRef update =
+		CFDictionaryCreateMutable(nullptr, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
 	CFDictionarySetValue(update, kSecValueData, data);
 	OSStatus status = SecItemUpdate(query, update);
 	CFRelease(update);

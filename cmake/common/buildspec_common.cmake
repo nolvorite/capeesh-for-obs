@@ -71,8 +71,7 @@ function(_setup_obs_studio)
       -DOBS_VERSION_OVERRIDE:STRING=${_obs_version} "-DCMAKE_PREFIX_PATH='${CMAKE_PREFIX_PATH}'" ${_is_fresh}
       # Capeesh: OBS's own code treats warnings as errors; newer compilers (Visual Studio 2026) add warnings
       # it wasn't written for (e.g. C4244 in libobs/obs-properties.c), which would stop the build
-      -DCMAKE_COMPILE_WARNING_AS_ERROR:BOOL=OFF
-      ${_cmake_extra}
+      -DCMAKE_COMPILE_WARNING_AS_ERROR:BOOL=OFF ${_cmake_extra}
     RESULT_VARIABLE _process_result
     COMMAND_ERROR_IS_FATAL ANY
     OUTPUT_QUIET

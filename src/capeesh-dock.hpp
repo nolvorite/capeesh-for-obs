@@ -143,8 +143,11 @@ private:
 
 	QLabel *aboutLinks_ = nullptr;
 
+#ifdef CAPEESH_SHOW_ADVANCED
+	/* Test builds only: the Server field */
 	QWidget *advanced_ = nullptr;
 	QLineEdit *serverEdit_ = nullptr;
+#endif
 
 	void buildUi();
 	/* The Audio Mixer inputs, refreshed whenever the list is opened (inputs come and go) */

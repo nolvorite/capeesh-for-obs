@@ -64,8 +64,10 @@ target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE "${AVFORMAT_LIBRARY}" "${AVC
 if(OS_WINDOWS)
   target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE Advapi32)
 elseif(OS_MACOS)
-  target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE "$<LINK_LIBRARY:FRAMEWORK,Security.framework>"
-                                                      "$<LINK_LIBRARY:FRAMEWORK,CoreFoundation.framework>")
+  target_link_libraries(
+    ${CMAKE_PROJECT_NAME}
+    PRIVATE "$<LINK_LIBRARY:FRAMEWORK,Security.framework>" "$<LINK_LIBRARY:FRAMEWORK,CoreFoundation.framework>"
+  )
 elseif(OS_LINUX)
   find_package(PkgConfig)
   if(PKG_CONFIG_FOUND)
