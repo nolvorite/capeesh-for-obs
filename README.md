@@ -1,59 +1,94 @@
-# OBS Plugin Template
+# Capeesh Captions for OBS Studio
 
-## Introduction
+Caption your OBS recordings automatically with [Capeesh](https://capeesh.cc). Stop a recording (or save a
+replay clip) and the plugin sends its audio to Capeesh, finds the words, and saves a caption video right next to
+your recording: a green-screen MP4, or a transparent MOV / WebM to lay over your footage in any editor.
 
-The plugin template is meant to be used as a starting point for OBS Studio plugin development. It includes:
+## Download
 
-* Boilerplate plugin source code
-* A CMake project file
-* GitHub Actions workflows and repository actions
+**[⬇ Download for Windows](https://github.com/nolvorite/capeesh-for-obs/releases/latest/download/capeesh-captions-windows-x64-setup.exe)** · [Other systems and versions](https://github.com/nolvorite/capeesh-for-obs/releases/latest)
 
-## Supported Build Environments
+On the release page, under **Assets**, pick the file for your computer:
 
-| Platform  | Tool   |
-|-----------|--------|
-| Windows   | Visual Studio 17 2022 |
-| macOS     | XCode 16.0 |
-| Windows, macOS  | CMake 3.30.5 |
-| Ubuntu 24.04 | CMake 3.28.3 |
-| Ubuntu 24.04 | `ninja-build` |
-| Ubuntu 24.04 | `pkg-config`
-| Ubuntu 24.04 | `build-essential` |
+| System | File ending in | How to install |
+|---|---|---|
+| Windows 10 / 11 (64-bit) | `capeesh-captions-windows-x64-setup.exe` | Close OBS, run the installer |
+| Windows (manual) | `windows-x64.zip` | Close OBS, unzip into `C:\ProgramData\obs-studio\plugins` |
+| macOS 12+ (Apple Silicon and Intel) | `macos-universal.pkg` | Close OBS, open the .pkg |
+| Ubuntu 24.04 | `.deb` | `sudo apt install ./<file>.deb` |
 
-## Quick Start
+Needs **OBS Studio 31.0 or newer**. Older versions: [all releases](https://github.com/nolvorite/capeesh-for-obs/releases).
 
-An absolute bare-bones [Quick Start Guide](https://github.com/obsproject/obs-plugintemplate/wiki/Quick-Start-Guide) is available in the wiki.
+New to Capeesh? [Sign up with the OBS code](https://capeesh.cc/register?code=OBS) to start with **3 free tokens**
+instead of 1.
 
-## Documentation
+## Getting started
 
-All documentation can be found in the [Plugin Template Wiki](https://github.com/obsproject/obs-plugintemplate/wiki).
+1. Install the plugin and open OBS.
+2. Open the panel: **Docks → Capeesh Captions**.
+3. Make an API key on your [Capeesh API Keys page](https://capeesh.cc/api-keys), paste the key and secret into
+   the panel and press **Connect**. They're kept in your system's password store (Windows Credential Manager,
+   macOS Keychain, or the Linux Secret Service).
+4. Choose:
+   - **Language** spoken in your recordings (or *Multiple Languages* if you switch between them)
+   - **Transcribe**: everything in the recording, or one Audio Mixer input such as your microphone
+   - **Then**: make the caption video automatically, or open the draft in the Capeesh editor to fine-tune it
+   - **Format**: green-screen MP4, transparent MOV (ProRes 4444) or transparent WebM
+5. Record. When you stop, the caption video appears next to the recording as `YourRecording.captions.mp4`, and
+   its folder opens with the file selected.
 
-Suggested reading to get up and running:
+The caption style is your default style on Capeesh. **Change Style On Capeesh** opens the Default Caption Style
+page with a preview in the shape of your OBS video.
 
-* [Getting started](https://github.com/obsproject/obs-plugintemplate/wiki/Getting-Started)
-* [Build system requirements](https://github.com/obsproject/obs-plugintemplate/wiki/Build-System-Requirements)
-* [Build system options](https://github.com/obsproject/obs-plugintemplate/wiki/CMake-Build-System-Options)
+### Tips
 
-## GitHub Actions & CI
+- **Caption only your voice:** put your microphone on its own audio track (Edit → Advanced Audio Properties) and
+  record that track (Settings → Output → Recording → Audio Track). Then pick your microphone under *Transcribe*.
+- **Vertical setups:** with Aitum Vertical or a second canvas, caption videos are made square (1440 × 1440) so one
+  file suits both your horizontal and vertical recordings.
+- Each recording is one Capeesh draft and uses tokens like any upload. Recordings up to 60 minutes.
 
-Default GitHub Actions workflows are available for the following repository actions:
+## Building from source
 
-* `push`: Run for commits or tags pushed to `master` or `main` branches.
-* `pr-pull`: Run when a Pull Request has been pushed or synchronized.
-* `dispatch`: Run when triggered by the workflow dispatch in GitHub's user interface.
-* `build-project`: Builds the actual project and is triggered by other workflows.
-* `check-format`: Checks CMake and plugin source code formatting and is triggered by other workflows.
+The plugin is built with CMake from the [OBS plugin template](https://github.com/obsproject/obs-plugintemplate).
+The first configure downloads OBS's sources and libraries into `.deps` (about 3 GB).
 
-The workflows make use of GitHub repository actions (contained in `.github/actions`) and build scripts (contained in `.github/scripts`) which are not needed for local development, but might need to be adjusted if additional/different steps are required to build the plugin.
+**Windows** (Visual Studio 2022 with "Desktop development with C++", CMake 3.28+):
 
-### Retrieving build artifacts
+```
+cmake --preset windows-x64
+cmake --build --preset windows-x64
+cmake --install build_x64 --config RelWithDebInfo --prefix "C:\ProgramData\obs-studio\plugins"
+```
 
-Successful builds on GitHub Actions will produce build artifacts that can be downloaded for testing. These artifacts are commonly simple archives and will not contain package installers or installation programs.
+With Visual Studio 2026, add a `CMakeUserPresets.json` preset that inherits `windows-x64` with the generator
+`Visual Studio 18 2026` (CMake 4.2+). `CAPEESH_DEFAULT_SERVER` sets the website the plugin talks to (default
+`https://capeesh.cc`), and `CAPEESH_SHOW_ADVANCED=ON` adds a Server field to the panel for testing against another
+copy of the website (off by default, so releases always use the default).
 
-### Building a Release
+**Windows installer:** build with the release settings (in this repo's own setup: the
+`windows-x64-vs2026-release` preset, which builds into `build_release_x64`), stage the files, then package them with [Inno Setup 6](https://jrsoftware.org/isinfo.php):
 
-To create a release, an appropriately named tag needs to be pushed to the `main`/`master` branch using semantic versioning (e.g., `12.3.4`, `23.4.5-beta2`). A draft release will be created on the associated repository with generated installer packages or installation programs attached as release artifacts.
+```
+cmake --install build_release_x64 --config RelWithDebInfo --prefix release\RelWithDebInfo
+"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\capeesh-captions.iss
+```
 
-## Signing and Notarizing on macOS
+This makes `release\capeesh-captions-windows-x64-setup.exe`. Attach it to each release under that exact name:
+the README's direct download link always points to the newest release's copy.
 
-Basic concepts of codesigning and notarization on macOS are explained in the correspodning [Wiki article](https://github.com/obsproject/obs-plugintemplate/wiki/Codesigning-On-macOS) which has a specific section for the [GitHub Actions setup](https://github.com/obsproject/obs-plugintemplate/wiki/Codesigning-On-macOS#setting-up-code-signing-for-github-actions).
+**macOS / Linux:** `cmake --preset macos` / `cmake --preset ubuntu-x86_64`, then build with the same preset. On
+Ubuntu, install `libcurl4-openssl-dev`, `libsecret-1-dev`, `libavformat-dev`, `libavcodec-dev` and
+`libavutil-dev` first.
+
+**Releases:** pushing a version tag (e.g. `0.1.0`) makes GitHub build every system and create a draft release
+with the files attached. Add the Windows installer to it, then publish.
+
+## Privacy
+
+The plugin sends Capeesh the audio of the recordings you caption (one audio track, never the video) and your
+API key. See the [Capeesh Privacy Policy](https://capeesh.cc/privacy-policy).
+
+## License
+
+GPL-2.0 (like OBS Studio). See [LICENSE](LICENSE).
