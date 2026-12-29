@@ -14,7 +14,7 @@
 ; (the direct download link on the README and the Capeesh article).
 
 #define AppName "Capeesh Captions for OBS"
-#define AppVersion "0.1.0"
+#define AppVersion "0.2.0"
 
 [Setup]
 AppId={{DF590F23-D16A-4F6E-992C-F20CFCFE91A0}
@@ -29,7 +29,8 @@ DisableProgramGroupPage=yes
 PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-LicenseFile=..\LICENSE
+; The terms page shows a short notice; the full GPL text is installed next to the plugin as LICENSE.txt
+LicenseFile=license-notice.txt
 OutputDir=..\release
 OutputBaseFilename=capeesh-captions-windows-x64-setup
 Compression=lzma2
@@ -44,3 +45,4 @@ FinishedLabel=Capeesh Captions is installed. Open OBS and find the panel under D
 
 [Files]
 Source: "..\release\RelWithDebInfo\capeesh-captions\*"; DestDir: "{app}"; Excludes: "*.pdb"; Flags: recursesubdirs ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion

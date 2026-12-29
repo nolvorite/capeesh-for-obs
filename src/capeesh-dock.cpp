@@ -10,6 +10,7 @@ the Free Software Foundation; either version 2 of the License, or
 
 #include "capeesh-dock.hpp"
 
+#include <QAbstractButton>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QCoreApplication>
@@ -20,6 +21,7 @@ the Free Software Foundation; either version 2 of the License, or
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFormLayout>
+#include <QFrame>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -27,6 +29,7 @@ the Free Software Foundation; either version 2 of the License, or
 #include <QColor>
 #include <QListWidget>
 #include <QListWidgetItem>
+#include <QPainter>
 #include <QPixmap>
 #include <QPointer>
 #include <QPushButton>
@@ -132,6 +135,46 @@ QLabel *noteLabel(const QString &text, QWidget *parent)
 
 	return label;
 }
+
+/*
+ * An on/off switch (Qt has none): a checkable button drawn as a rounded track with a sliding knob, in the
+ * theme's highlight colour when on. Click, or Space while focused, toggles it, like a checkbox.
+ */
+class ToggleSwitch : public QAbstractButton {
+public:
+	explicit ToggleSwitch(QWidget *parent = nullptr) : QAbstractButton(parent)
+	{
+		setCheckable(true);
+		setCursor(Qt::PointingHandCursor);
+		setFocusPolicy(Qt::StrongFocus);
+	}
+
+	QSize sizeHint() const override { return QSize(40, 22); }
+
+protected:
+	void paintEvent(QPaintEvent *) override
+	{
+		QPainter painter(this);
+		painter.setRenderHint(QPainter::Antialiasing);
+
+		const QRectF track = QRectF(rect()).adjusted(1, 1, -1, -1);
+		const qreal radius = track.height() / 2;
+		const QPalette &pal = palette();
+
+		QColor trackColor = isChecked() ? pal.color(QPalette::Highlight) : pal.color(QPalette::Mid);
+		if (!isEnabled())
+			trackColor.setAlpha(110);
+		painter.setPen(hasFocus() ? QPen(pal.color(QPalette::Highlight).lighter(140), 1.5) : Qt::NoPen);
+		painter.setBrush(trackColor);
+		painter.drawRoundedRect(track, radius, radius);
+
+		const qreal knob = track.height() - 4;
+		const qreal x = isChecked() ? track.right() - 2 - knob : track.left() + 2;
+		painter.setPen(Qt::NoPen);
+		painter.setBrush(isChecked() ? pal.color(QPalette::HighlightedText) : pal.color(QPalette::Light));
+		painter.drawEllipse(QRectF(x, track.top() + 2, knob, knob));
+	}
+};
 
 /* The caption video's size, for the style preview (square 1440 × 1440 with a vertical / second canvas) */
 void canvasSize(int &width, int &height)
@@ -297,6 +340,30 @@ void CapeeshDock::buildUi()
 	scroll->setWidget(content);
 	auto *layout = new QVBoxLayout(content);
 	layout->setSpacing(10);
+
+	// ---- On / off switch ----
+	// A title-less group box, so the OBS theme gives it the same background as the boxes below it (Sign In,
+	// Captions...) on dark and light themes alike. Only the space kept for a title is taken away.
+	auto *enableBox = new QGroupBox(content);
+	enableBox->setObjectName("capeeshEnableBox");
+	enableBox->setStyleSheet("#capeeshEnableBox { margin-top: 0px; padding-top: 0px; }");
+	auto *enableRow = new QHBoxLayout(enableBox);
+	enableRow->setContentsMargins(10, 8, 10, 8);
+	auto *enableText = new QVBoxLayout();
+	enableText->setSpacing(2);
+	auto *enableTitle = new QLabel("Capeesh Captions", enableBox);
+	enableTitle->setStyleSheet("font-weight: bold;");
+	enableText->addWidget(enableTitle);
+	enabledNote_ = noteLabel("", enableBox);
+	enableText->addWidget(enabledNote_);
+	enableRow->addLayout(enableText, 1);
+	enabledSwitch_ = new ToggleSwitch(enableBox);
+	enabledSwitch_->setChecked(settings_.enabled);
+	enabledSwitch_->setAccessibleName("Capeesh Captions");
+	enabledSwitch_->setToolTip("Turn automatic captioning on or off");
+	enableRow->addWidget(enabledSwitch_, 0, Qt::AlignVCenter);
+	enableTitle->setBuddy(enabledSwitch_);
+	layout->addWidget(enableBox);
 
 	status_ = new QLabel(content);
 	status_->setWordWrap(true);
@@ -504,9 +571,15 @@ void CapeeshDock::buildUi()
 	updateLinks();
 
 	// Saving every change
+	connect(enabledSwitch_, &QAbstractButton::toggled, this, [this](bool on) {
+		settings_.enabled = on;
+		saveSettings();
+		updateEnabledState();
+	});
 	connect(onRecordingStop_, &QCheckBox::toggled, this, [this](bool on) {
 		settings_.onRecordingStop = on;
 		saveSettings();
+		updateEnabledState();
 	});
 	connect(openFolderWhenDone_, &QCheckBox::toggled, this, [this](bool on) {
 		settings_.openFolderWhenDone = on;
@@ -515,6 +588,7 @@ void CapeeshDock::buildUi()
 	connect(onReplaySaved_, &QCheckBox::toggled, this, [this](bool on) {
 		settings_.onReplaySaved = on;
 		saveSettings();
+		updateEnabledState();
 	});
 	connect(language_, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int) {
 		const QString value = language_->currentData().toString();
@@ -539,6 +613,31 @@ void CapeeshDock::buildUi()
 	});
 
 	updateFormatVisibility();
+	updateEnabledState();
+}
+
+/*
+ * The switch's line ("On: …" / "Off: …"). Off greys out the two automatic-captioning choices (their values are
+ * kept); everything else stays usable, so a recording can still be captioned by hand.
+ */
+void CapeeshDock::updateEnabledState()
+{
+	const bool on = settings_.enabled;
+	onRecordingStop_->setEnabled(on);
+	onReplaySaved_->setEnabled(on);
+
+	if (!on) {
+		enabledNote_->setText(
+			"Off: recordings aren't captioned automatically. You can still caption one below.");
+	} else if (settings_.onRecordingStop && settings_.onReplaySaved) {
+		enabledNote_->setText("On: recordings and saved replay clips are captioned automatically.");
+	} else if (settings_.onRecordingStop) {
+		enabledNote_->setText("On: each recording is captioned when it stops.");
+	} else if (settings_.onReplaySaved) {
+		enabledNote_->setText("On: saved replay clips are captioned automatically.");
+	} else {
+		enabledNote_->setText("On, but nothing is set to be captioned automatically. Choose what below.");
+	}
 }
 
 void CapeeshDock::updateLinks()
@@ -721,7 +820,7 @@ void CapeeshDock::loadStylePreview()
 
 void CapeeshDock::onRecordingStopped()
 {
-	if (!settings_.onRecordingStop)
+	if (!settings_.enabled || !settings_.onRecordingStop)
 		return;
 	char *path = obs_frontend_get_last_recording();
 	if (path && *path)
@@ -731,7 +830,7 @@ void CapeeshDock::onRecordingStopped()
 
 void CapeeshDock::onReplaySaved()
 {
-	if (!settings_.onReplaySaved)
+	if (!settings_.enabled || !settings_.onReplaySaved)
 		return;
 	char *path = obs_frontend_get_last_replay();
 	if (path && *path)

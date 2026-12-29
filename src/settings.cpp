@@ -46,6 +46,8 @@ Settings Settings::load()
 		return settings;
 
 	settings.server = stringOr(data, "server", settings.server);
+	if (obs_data_has_user_value(data, "enabled"))
+		settings.enabled = obs_data_get_bool(data, "enabled");
 	if (obs_data_has_user_value(data, "onRecordingStop"))
 		settings.onRecordingStop = obs_data_get_bool(data, "onRecordingStop");
 	if (obs_data_has_user_value(data, "onReplaySaved"))
@@ -78,6 +80,7 @@ void Settings::save() const
 
 	obs_data_t *data = obs_data_create();
 	obs_data_set_string(data, "server", server.c_str());
+	obs_data_set_bool(data, "enabled", enabled);
 	obs_data_set_bool(data, "onRecordingStop", onRecordingStop);
 	obs_data_set_bool(data, "onReplaySaved", onReplaySaved);
 	obs_data_set_bool(data, "openFolderWhenDone", openFolderWhenDone);

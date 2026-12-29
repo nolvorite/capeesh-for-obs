@@ -33,7 +33,13 @@ struct Settings {
 	/* The Capeesh website the plugin talks to (change it to test against a local copy) */
 	std::string server = DEFAULT_SERVER;
 
-	/* What starts captioning */
+	/*
+	 * The panel's on/off switch. Off: nothing is captioned automatically (recordings and replay clips are left
+	 * alone, nothing is uploaded or charged); "Caption Last Recording" and "Caption A File…" still work.
+	 */
+	bool enabled = true;
+
+	/* What starts captioning (only while enabled) */
 	bool onRecordingStop = true;
 	bool onReplaySaved = false;
 

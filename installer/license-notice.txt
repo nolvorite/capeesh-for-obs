@@ -1,0 +1,11 @@
+Capeesh Captions for OBS
+Copyright (C) 2026 Capeesh
+
+This plugin is free software, licensed under the GNU General Public License, version 2 (the same licence as
+OBS Studio). You can use, share and change it under that licence. It comes with no warranty.
+
+The full licence is installed with the plugin as LICENSE.txt, and is also at
+https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+
+Captions are made by the Capeesh service at https://capeesh.cc, under its Terms of Service
+(https://capeesh.cc/terms-of-service) and Privacy Policy (https://capeesh.cc/privacy-policy).

@@ -37,6 +37,10 @@ instead of 1.
 5. Record. When you stop, the caption video appears next to the recording as `YourRecording.captions.mp4`, and
    its folder opens with the file selected.
 
+**Turning it off:** the **Capeesh Captions** switch at the top of the panel turns automatic captioning off and on.
+While it's off, recordings and replay clips are left alone (nothing is uploaded or charged), and you stay signed in.
+**Caption Last Recording** and **Caption A File…** still work, so you can caption one recording by hand.
+
 The caption style is your default style on Capeesh. **Change Style On Capeesh** opens the Default Caption Style
 page with a preview in the shape of your OBS video.
 

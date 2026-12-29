@@ -11,6 +11,8 @@ the Free Software Foundation; either version 2 of the License, or
 #pragma once
 
 #include <QWidget>
+
+class QAbstractButton;
 #include <functional>
 #include <string>
 #include <vector>
@@ -77,6 +79,10 @@ private:
 	bool connected_ = false;
 
 	QLabel *status_ = nullptr;
+
+	/* The on/off switch at the top of the panel (Settings::enabled) and the line under it */
+	QAbstractButton *enabledSwitch_ = nullptr;
+	QLabel *enabledNote_ = nullptr;
 
 	QGroupBox *signInBox_ = nullptr;
 	QLineEdit *keyEdit_ = nullptr;
@@ -157,6 +163,7 @@ private:
 	void updateLinks();
 	void showConnected(bool connected);
 	void updateFormatVisibility();
+	void updateEnabledState();
 	void saveSettings();
 
 	/* Sign in with the typed (or saved) key: GET /api/v1/me */
